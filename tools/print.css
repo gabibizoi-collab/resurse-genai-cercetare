@@ -1,0 +1,87 @@
+/* Stilul PDF-ului „versiunea la zi” (WeasyPrint). Reproduce aspectul workbook-ului. */
+@font-face { font-family: Lato; src: url(../fonts/Lato-Regular.ttf); }
+@font-face { font-family: Lato; font-weight: bold; src: url(../fonts/Lato-Bold.ttf); }
+@font-face { font-family: Lato; font-style: italic; src: url(../fonts/Lato-Italic.ttf); }
+@font-face { font-family: Lato; font-weight: bold; font-style: italic; src: url(../fonts/Lato-BoldItalic.ttf); }
+@font-face { font-family: Oswald; src: url(../fonts/Oswald.ttf); }
+
+:root { --mov: #5A2A87; --gri: #5F5869; --text: #1F1A26; --linie: #D9D2E0; --rugina: #B4502B; --teal: #1F7A7A; }
+
+@page {
+  size: A4; margin: 22mm 20mm 20mm 20mm;
+  @top-right { content: string(parte) string(sep) string(titlu); font: 8pt Oswald; letter-spacing: .12em;
+               text-transform: uppercase; color: var(--gri); border-bottom: .5pt solid var(--linie); padding-bottom: 3pt; vertical-align: bottom; }
+  @bottom-left { content: "Resurse GenAI în cercetare · CC BY-NC-SA 4.0"; font: 7pt Lato; color: var(--gri); }
+  @bottom-right { content: counter(page); font: bold 8pt Lato; color: var(--mov); }
+}
+@page coperta { margin: 30mm 22mm; @top-right { content: none; border: none } @bottom-left { content: none } @bottom-right { content: none } }
+
+html { font-family: Lato, sans-serif; font-size: 10.5pt; color: var(--text); line-height: 1.45; }
+body { margin: 0; }
+p { margin: 0 0 7pt; text-align: justify; hyphens: auto; orphans: 2; widows: 2; }
+a { color: var(--mov); text-decoration: underline; text-decoration-thickness: .5pt; }
+strong { color: inherit; }
+
+/* Coperta */
+section.coperta { page: coperta; string-set: parte "Resurse GenAI în cercetare", sep " · ", titlu "workbook"; }
+section.coperta p:nth-of-type(1) strong, section.coperta p:nth-of-type(2) strong { font: bold 40pt/1.15 Oswald; color: var(--mov); }
+section.coperta p:nth-of-type(1) { margin-top: 10mm; margin-bottom: 18mm; text-align: left; }
+section.coperta p:nth-of-type(2) { margin-bottom: 25mm; text-align: left; }
+section.coperta p:nth-of-type(2) strong { color: var(--text); }
+section.coperta p { color: var(--gri); font-size: 10.5pt; }
+.versiune { margin-top: 20mm; padding: 8pt 10pt; border-left: 3pt solid var(--mov); background: #F1EAF8; color: var(--text); font-size: 9pt; }
+
+/* Cuprins și listele de figuri */
+section.cuprins { break-before: page; }
+section.cuprins p, section.cuprins blockquote p { margin: 0 0 1.5pt; font-size: 8.5pt; text-align: left; }
+section.cuprins blockquote { margin: 0 0 6pt 10pt; }
+section.cuprins p > a:first-child strong, section.cuprins p > strong { font-family: Oswald; font-size: 10.5pt; }
+section.cuprins a { text-decoration: none; color: var(--text); }
+section.cuprins p > a:first-child, section.cuprins p > a:first-child strong { color: var(--mov); }
+section.cuprins blockquote a:first-child { color: var(--text); }
+a.pag::after { content: target-counter(attr(href), page); }
+section.cuprins a.pag { float: right; color: var(--text); }
+section.cuprins a.pag::after { content: target-counter(attr(href), page); }
+.cuprins-titlu p, section.cuprins > p:first-child { font: bold 28pt Oswald; color: var(--mov); border-bottom: 1.5pt solid var(--mov); padding-bottom: 6pt; margin-bottom: 12pt; }
+
+/* Părți */
+section.parte { break-before: page; }
+.kicker p { font-weight: bold; text-transform: uppercase; letter-spacing: .2em; color: var(--rugina); font-size: 10pt; margin: 0 0 3pt; text-align: left; string-set: parte content(), sep " · "; }
+h1 { font: bold 28pt/1.15 Oswald; color: var(--mov); border-bottom: 1.5pt solid var(--mov); padding-bottom: 6pt; margin: 0 0 12pt; string-set: titlu content(); }
+section.inainte .kicker p { string-set: parte "Resurse GenAI în cercetare", sep " · "; }
+section.inainte h1 { string-set: titlu "workbook"; }
+h2 { font: bold 11.5pt Lato; color: var(--text); margin: 16pt 0 6pt; break-after: avoid; }
+h3 { font: bold 10.5pt Lato; color: var(--text); margin: 12pt 0 5pt; break-after: avoid; }
+h4 { font: bold 10pt Lato; color: var(--teal); margin: 10pt 0 4pt; break-after: avoid; }
+ul, ol { margin: 0 0 7pt; padding-left: 16pt; }
+li { margin-bottom: 3pt; }
+li p { margin-bottom: 2pt; }
+blockquote { margin: 0 0 7pt 12pt; }
+
+/* Casete */
+div[class^="caseta"] { border: .5pt solid var(--linie); border-left: 3pt solid var(--mov); padding: 7pt 9pt 3pt; margin: 6pt 0 10pt; break-inside: avoid; font-size: 9.5pt; }
+div[class^="caseta"] p { text-align: left; }
+.caseta-mov { background: #F1EAF8; }
+.caseta-alba { background: #FBFAFD; }
+.caseta-piersica { background: #F9ECE6; border-left-color: var(--rugina) !important; }
+.caseta-verde { background: #E3F2F1; border-left-color: var(--teal) !important; }
+.caseta-galbena { background: #FFF3B0; border-left-color: #B08900 !important; }
+div[class^="caseta"] div[class^="caseta"] { margin: 4pt 0 6pt; }
+div[class^="caseta"] > p:first-child > strong:only-child { font-size: 8pt; letter-spacing: .1em; text-transform: uppercase; color: var(--mov); }
+.prompt p { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 8pt; line-height: 1.35; margin: 0 0 2pt; text-align: left; white-space: pre-wrap; }
+
+/* Tabele */
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 8.5pt; }
+th, td { border: .5pt solid var(--linie); padding: 3pt 5pt; vertical-align: top; text-align: left; }
+thead th, thead td { background: var(--mov); color: #fff; font-weight: bold; font-size: 8pt; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+td p, th p { margin: 0 0 2pt; text-align: left; }
+caption { caption-side: bottom; font-size: 8pt; color: var(--gri); }
+
+/* Figuri */
+figure { margin: 8pt 0; text-align: center; break-inside: avoid; }
+figure img, p > img { max-width: 100%; height: auto; }
+figcaption { display: none; } /* textul alternativ nu se afișează; legenda e în paragraful următor */
+.legenda p, p.legenda { font-size: 8pt; color: var(--gri); text-align: center; }
+img { max-width: 100%; }
