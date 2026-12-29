@@ -28,3 +28,13 @@ Convenții din fișierele Markdown:
 Conținutul a fost convertit din versiunea v16 a documentului Word cu instrumentele din `tools/conversie/` (pandoc și două scripturi), fără modificarea textului. PDF-ul se generează cu `tools/build.py` (pandoc și WeasyPrint) și stilul `tools/print.css`.
 
 Licență: CC BY-NC-SA 4.0. Imaginile și sursele preluate de la terți își păstrează licențele proprii.
+
+## Site-ul interactiv
+
+`python3 tools/build.py _site` construiește PDF-ul și site-ul din același `content/`.
+
+- `site/index.tpl.html`, `site/stil.css`, `site/app.js`: pagina și interfața.
+- `site/scena.js`: clădirea 3D (three.js, în `site/vendor/`). Fiecare etaj are un interior legat de tema capitolului.
+- `site/etaje.json`: ordinea etajelor, culorile și descrierile. Descrierile sunt citate exacte din workbook; dacă textul se schimbă, construirea se oprește și arată care descriere trebuie actualizată.
+- `tools/genereaza_site.py`: transformă Markdown în pagina site-ului, fără să atingă textul.
+- `tools/verifica_site.py`: compară site-ul cu `content/` cuvânt cu cuvânt. Dacă apare o diferență, nu se publică nimic.
