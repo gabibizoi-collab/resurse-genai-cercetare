@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Resurse GenAI în cercetare · manual viu</title>
+<meta name="description" content="Manualul viu „Resurse GenAI în cercetare”: exerciții, studii de caz, prompturi, fișe de instrumente, modele de declarație și lecturi științifice.">
+<meta name="theme-color" content="#0a0722">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0722'/%3E%3Cpath d='M9 6h10v4H9z' fill='%23b195f5'/%3E%3Cpath d='M9 11h10v4H9z' fill='%23ee6fa4'/%3E%3Cpath d='M9 16h10v4H9z' fill='%23f28a57'/%3E%3Cpath d='M9 21h10v5H9zM21 14h4v12h-4z' fill='%23f4c04e'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/Oswald.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stil.css">
+<script>try{var t=localStorage.getItem('rgc-tema');}catch(e){}document.documentElement.dataset.tema=t||(matchMedia('(prefers-color-scheme: dark)').matches?'intunecat':'luminos');document.documentElement.classList.add('js');</script>
+</head>
+<body data-mod="acasa">
+<a class="sari" href="#continut" data-ui>Sari la conținut</a>
+<canvas id="scena" aria-hidden="true"></canvas>
+<div id="val" aria-hidden="true"></div>
+
+<header id="bara">
+  <a class="marca" href="#"><svg viewBox="0 0 20 24" width="17" height="20" aria-hidden="true"><path d="M1 1h11v3H1zM1 5.6h11v3H1zM1 10.2h11v3H1zM1 14.8h11v3H1zM1 19.4h11v3H1zM14 10.2h5v12.2h-5z" fill="currentColor"/></svg><span>Clădirea</span></a>
+  <p id="unde" aria-live="polite"></p>
+  <nav aria-label="Unelte">
+    <button type="button" data-act="cauta"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m13 13 4.6 4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Caută</span></button>
+    <a href="#f-00-cuprins"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Cuprins</span></a>
+    <a href="Resurse_GenAI_in_cercetare_versiunea_la_zi.pdf" download><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M10 3v9m-4-3.6 4 4 4-4M4 16.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>PDF</span></a>
+    <button type="button" data-act="setari" aria-expanded="false" aria-controls="setari"><svg viewBox="0 0 24 20" width="20" height="17" aria-hidden="true"><path d="M2 16 7 4l5 12M3.7 12h6.6M14.5 16l3.2-7.6 3.3 7.6M15.6 13.6h4.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Afișare</span></button>
+  </nav>
+</header>
+<div id="setari" class="flotant" hidden>
+  <div class="rand"><span>Mod întunecat</span><button type="button" role="switch" data-act="tema" aria-checked="false"></button></div>
+  <div class="rand"><span>Efecte 3D la citire</span><button type="button" role="switch" data-act="trei" aria-checked="true"></button></div>
+  <div class="rand"><span>Mărimea textului</span><span class="grup"><button type="button" data-act="mic" aria-label="Text mai mic">A−</button><button type="button" data-act="mare" aria-label="Text mai mare">A+</button></span></div>
+  <button type="button" class="rand" data-act="despre">Despre site și versiune</button>
+</div>
+
+<main id="continut">
+<section id="acasa" aria-label="Clădirea-cuprins">
+  <div id="coperta">
+{{COPERTA}}
+  <div class="actiuni" data-ui>
+    <a class="btn" id="incepe" href="#b_cum">Începeți lectura</a>
+    <button type="button" class="btn sec" id="mai-mult">Despre workbook</button>
+  </div>
+  </div>
+  <div class="comutator" role="group" aria-label="Ce corp al clădirii vedeți"><button type="button" data-corp="turn" aria-pressed="true">Etaje</button><button type="button" data-corp="anexa" aria-pressed="false">Anexe</button></div>
+  <nav class="etichete-et" id="et-turn" aria-label="Etaje: părțile workbook-ului"><p class="titlu-corp">Etaje</p><ol>
+{{TURN}}
+  </ol></nav>
+  <nav class="etichete-et" id="et-anexa" aria-label="Anexe"><p class="titlu-corp">Anexe</p><ol>
+{{ANEXE}}
+  </ol></nav>
+  <p class="indiciu">Alegeți un etaj sau o anexă ca să aprindeți lumina</p>
+</section>
+<aside id="panou" aria-live="polite" hidden></aside>
+<div id="cititor" hidden>
+<nav id="lift" aria-label="Etajele clădirii"></nav>
+<nav id="sumar" aria-label="În acest capitol"></nav>
+<div id="capitole">
+{{CAPITOLE}}
+</div>
+<nav id="vecini" aria-label="Etajele vecine"></nav>
+<div id="jos"><button type="button" data-act="harta"><b></b><span></span></button><i><u></u></i></div>
+</div>
+</main>
+
+<dialog id="cautare" aria-label="Căutare în workbook"><div class="cap-dialog"><input type="search" placeholder="Căutați în tot workbook-ul" aria-label="Căutați în tot workbook-ul" autocomplete="off" spellcheck="false"><button type="button" class="inchide" aria-label="Închideți">✕</button></div><div class="rezultate"></div></dialog>
+<dialog id="fereastra" aria-label="Fișă"><div class="cap-dialog"><span class="loc"></span><button type="button" class="inapoi" aria-label="Fișa anterioară">‹</button><button type="button" class="inainte" aria-label="Fișa următoare">›</button><button type="button" class="inchide" aria-label="Închideți">✕</button></div><div class="corp"></div></dialog>
+<dialog id="figura" aria-label="Figură mărită"><button type="button" class="inchide" aria-label="Închideți">✕</button><img alt=""></dialog>
+<dialog id="harta" aria-label="Etaje și secțiuni"><div class="cap-dialog"><span class="loc">Etaje și secțiuni</span><button type="button" class="inchide" aria-label="Închideți">✕</button></div><div class="corp"></div></dialog>
+<dialog id="despre" aria-label="Despre site"><div class="cap-dialog"><span class="loc">Despre site</span><button type="button" class="inchide" aria-label="Închideți">✕</button></div><div class="corp">
+<p><strong>Versiunea la zi</strong> nr. {{VERSIUNE}}, generată pe {{DATA}}. Site-ul și PDF-ul se construiesc automat din același text. Ediția publicată la Editura Universității de Vest din Timișoara rămâne versiunea de referință, citabilă.</p>
+<p><a href="https://github.com/gabibizoi-collab/resurse-genai-cercetare/commits/main" target="_blank" rel="noopener">Jurnalul modificărilor</a></p>
+<p><strong>Declararea utilizării genAI.</strong> Textul workbook-ului aparține autorilor. Prezentarea interactivă (codul site-ului și scenele 3D) a fost realizată cu Claude (Anthropic), pornind de la textul autorilor, păstrat cuvânt cu cuvânt.</p>
+<p><a href="https://gabibizoi-collab.github.io/cda-2026-materiale/" target="_blank" rel="noopener">Prezentarea pentru activități</a> este pe site-ul atelierelor CDA 2026.</p>
+<p>Licență: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ro" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Feedback: gabriela.grosseck@e-uvt.ro. Scenele 3D folosesc biblioteca three.js (licență MIT).</p>
+</div></dialog>
+<div id="nor" class="flotant" role="tooltip" hidden></div>
+<div id="anunt" role="status"></div>
+<script type="application/json" id="date">{{DATE}}</script>
+<script src="vendor/three.min.js" defer></script>
+<script src="scena.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

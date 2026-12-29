@@ -1,0 +1,18 @@
+[
+ {"f":"01-inainte-de-a-incepe","n":"P","nume":"Parter","culoare":"#8f7dff","descriere":["Reunește tot ce este necesar pentru a proiecta o sesiune: exerciții și activități gata de folosit, studii de caz pentru discuție, prompturi de copiat, fișe pentru 90 de instrumente, modele de declarare a utilizării AI, ghiduri și politici, lecturi științifice și răspunsuri pentru facilitator."]},
+ {"f":"02-partea-1","n":"1","nume":"Etajul 1","culoare":"#f4c04e","descriere":["Workbook-ul urmează etapele unei cercetări, nu lista aplicațiilor la modă. Alegeți situația care vă descrie sau pe participanții la workshopul dvs. și mergeți direct la resursele potrivite."]},
+ {"f":"03-partea-2","n":"2","nume":"Etajul 2","culoare":"#5fcf92","descriere":["Instrumentele se schimbă de la o lună la alta; întrebările rămân. Parcurgeți-le în ordine înainte de a adopta un instrument nou, pentru un proiect, un curs sau o echipă."]},
+ {"f":"04-partea-3","n":"3","nume":"Etajul 3","culoare":"#4fb8f0","descriere":["Nu există promptul perfect.","De aceea învățăm să conversăm cu modelul, nu să colecționăm prompturi: „learning prompting, not prompts” (Ethan Mollick)."]},
+ {"f":"05-partea-4","n":"4","nume":"Etajul 4","culoare":"#f28a57","descriere":["Pornim de la un articol care nu a existat niciodată și ajungem la erorile din articolele care există. Întrebarea de pornire: ce garantează o referință? Nimic, până nu o verificați!"]},
+ {"f":"06-partea-5","n":"5","nume":"Etajul 5","culoare":"#ee6fa4","descriere":["Dacă 5.154 de oameni pot semna fără ca fiecare să răspundă pentru tot, de ce nu poate semna și genAI?"]},
+ {"f":"07-partea-6","n":"6","nume":"Etajul 6","culoare":"#ef5b52","descriere":["Pornim de la dilemele absurde, vedem cum aleg asistenții AI și ajungem la o dilemă construită de dvs, din viața de cercetător."]},
+ {"f":"08-partea-7","n":"7","nume":"Etajul 7","culoare":"#3fcabb","descriere":["Șase situații din „zona gri”, în care regula nu e evidentă. Sunt gândite pentru discuție la curs, la workshop sau în echipa de cercetare. Fiecare caz are contextul, dilema și întrebările pentru participanți."]},
+ {"f":"09-partea-8","n":"8","nume":"Etajul 8","culoare":"#b195f5","descriere":["Unde găsiți instrumente noi și unde continuați formarea."]},
+ {"f":"10-anexa-a","n":"A","nume":"Anexa A","culoare":"#ffd9a0","descriere":["Instrumentele sunt așezate pe activitățile fluxului de cercetare, de la căutare la publicare. Fiecare fișă are rolul instrumentului, un test rapid, plusuri și minusuri și încadrarea în categoriile STM."]},
+ {"f":"11-anexa-b","n":"B","nume":"Anexa B","culoare":"#ffd9a0","descriere":["O selecție de studii și analize, cu accent pe dovezi empirice publicate între 2023 și 2026."]},
+ {"f":"12-anexa-c","n":"C","nume":"Anexa C","culoare":"#ffd9a0","descriere":["Lista referințelor citate în tema „Este acesta un text scris cu AI?” (Partea 4)."]},
+ {"f":"13-anexa-d","n":"D","nume":"Anexa D","culoare":"#ffd9a0","descriere":["Aici sunt răspunsurile și punctele pentru discuție ale exercițiilor din workbook. Încercați întâi exercițiul, apoi comparați."]},
+ {"f":"14-anexa-e","n":"E","nume":"Anexa E","culoare":"#ffd9a0","descriere":["Corespondența dintre filele site-ului și părțile workbook-ului este în Anexa E."]},
+ {"f":"15-anexa-f","n":"F","nume":"Anexa F","culoare":"#ffd9a0","descriere":["Acronimele folosite în workbook, grupate pe categorii."]},
+ {"f":"16-anexa-g","n":"G","nume":"Anexa G","culoare":"#ffd9a0","descriere":["Documentul se citește, se adnotează și se folosește pentru planificare. Site-ul se explorează, se actualizează și se proiectează în sală."]}
+]
