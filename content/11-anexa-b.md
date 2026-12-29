@@ -4,7 +4,7 @@ Anexa B
 
 # Lecturi științifice {#b_annexB}
 
-O selecție de studii și analize, cu accent pe dovezi empirice publicate între 2023 și 2026. Referințele sunt în stil APA 7, cu link către DOI sau versiunea open access. Ele n sunt în ordine alfabetică ci urmează succesiunea firului narativ al prezentului document.
+O selecție de studii și analize, cu accent pe dovezi empirice publicate între 2023 și 2026. Referințele sunt în stil APA 7, cu link către DOI sau versiunea open access. Ele nu sunt în ordine alfabetică ci urmează succesiunea firului narativ al prezentului document.
 
 ::: caseta-piersica
 **Vedeți și:** bibliografia temei [Este acesta un text scris cu AI?](#b_sec_textia) în [Anexa C](#b_annexC)

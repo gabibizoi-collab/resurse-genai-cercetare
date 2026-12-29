@@ -12,7 +12,7 @@ Aici sunt răspunsurile și punctele pentru discuție ale exercițiilor din work
 
 **Titlul real este B.**
 
-**B · real** **Ig Nobel 2025, Nutriție**: acordat pentru un studiu despre măsura în care un anumit tip de șopârlă alege să mănânce anumite tipuri de pizza un anumit tip de șopârlă alege să mănânce anumite tipuri de pizza. Favorita: pizza cu patru brânzeturi.
+**B · real** **Ig Nobel 2025, Nutriție**: acordat pentru un studiu despre măsura în care un anumit tip de șopârlă alege să mănânce anumite tipuri de pizza. Favorita: pizza cu patru brânzeturi.
 
 *Dendi, D., Segniagbeto, G. H., Meek, R., & Luiselli, L. (2023). African Journal of Ecology, 61(1), 226–227. <https://doi.org/10.1111/aje.13100>*
 
