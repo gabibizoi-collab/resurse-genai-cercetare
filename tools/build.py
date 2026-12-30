@@ -54,3 +54,7 @@ for nr, p in enumerate(carte.pages, 1):
 import genereaza_site, verifica_site
 genereaza_site.construieste(OUT, pagini, versiune, data, len(carte.pages))
 if verifica_site.main(OUT): sys.exit('Textul site-ului diferă de sursă: publicarea a fost oprită.')
+
+# afișul A4 „Plan de evacuare”, din tabelul de trasee și regulile din Partea 1
+import afis
+afis.construieste(os.path.join(OUT, 'Plan_de_evacuare_A4.pdf'), pagini, versiune, data)
