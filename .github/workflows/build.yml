@@ -26,7 +26,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y pandoc fonts-dejavu-core libpango-1.0-0 libpangoft2-1.0-0
-          pip install weasyprint beautifulsoup4 lxml
+          pip install weasyprint beautifulsoup4 lxml segno
       - name: Generează PDF-ul și site-ul
         env:
           VERSIUNE: ${{ github.run_number }}
