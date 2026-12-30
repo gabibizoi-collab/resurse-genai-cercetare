@@ -19,6 +19,8 @@ function texturi() {
     autori: canvas(1024, 256, (g, w, h) => { /* exact 5.154 de puncte: autorii articolului ATLAS–CMS */ g.fillStyle = '#1b1024'; g.fillRect(0, 0, w, h); const r = sir(5), c = 147, p = w / c; for (let i = 0; i < 5154; i++) { g.fillStyle = i === 0 ? '#fff' : `rgba(255,${150 + r() * 80 | 0},${200 + r() * 40 | 0},${.45 + r() * .5})`; g.beginPath(); g.arc((i % c + .5) * p, ((i / c | 0) + .5) * (h / 36), i === 0 ? 3 : 1.9, 0, 7); g.fill(); } }),
     stire: canvas(256, 160, (g, w, h) => { g.fillStyle = '#f6f3ff'; g.fillRect(0, 0, w, h); g.fillStyle = '#5a2a87'; g.fillRect(12, 12, 232, 74); g.fillStyle = '#b195f5'; g.beginPath(); g.moveTo(12, 86); g.lineTo(90, 36); g.lineTo(150, 70); g.lineTo(200, 42); g.lineTo(244, 86); g.fill(); g.fillStyle = '#3b3448'; g.fillRect(12, 98, 190, 11); g.fillStyle = '#a59fb3'; g.fillRect(12, 118, 220, 5); g.fillRect(12, 130, 200, 5); g.fillRect(12, 142, 150, 5); }),
     oras: canvas(64, 128, (g, w, h) => { g.fillStyle = '#07061a'; g.fillRect(0, 0, w, h); const r = sir(3); for (let y = 4; y < h; y += 8) for (let x = 4; x < w; x += 8) if (r() > .8) { g.fillStyle = r() > .5 ? '#ffd9a0' : '#8f9dff'; g.globalAlpha = .2 + r() * .6; g.fillRect(x, y, 3, 4); } }),
+    plan: canvas(420, 280, (g, w, h) => { g.fillStyle = '#0f7a55'; g.fillRect(0, 0, w, h); g.fillStyle = '#f4fff9'; g.fillRect(12, 12, w - 24, h - 24); g.strokeStyle = '#0f7a55'; g.lineWidth = 5; for (let i = 0; i < 9; i++) g.strokeRect(120, 228 - i * 24, 96, 20); for (let i = 0; i < 7; i++) g.strokeRect(292, 230 - i * 20, 68, 16); g.fillStyle = '#19b57c'; g.fillRect(122, 134, 92, 16); g.lineWidth = 9; g.strokeStyle = '#19b57c'; g.beginPath(); g.moveTo(140, 262); g.lineTo(70, 262); g.lineTo(70, 142); g.lineTo(100, 142); g.stroke(); g.beginPath(); g.moveTo(96, 128); g.lineTo(116, 142); g.lineTo(96, 156); g.fill(); g.fillStyle = '#ff8a3c'; g.beginPath(); g.arc(144, 262, 9, 0, 7); g.fill(); }),
+    dungi: (() => { const t = canvas(64, 8, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#5f8f7b'; g.fillRect(40, 0, 24, h); }); t.wrapS = t.wrapT = T.RepeatWrapping; return t; })(),
     halou: canvas(256, 256, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.4, 'rgba(255,255,255,.32)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }),
   };
 }
@@ -42,6 +44,7 @@ class Etaj {
       ecran: S({ color: '#000', emissive: this.c.clone().lerp(alb, .45), emissiveMap: tx.ecran, emissiveIntensity: .4, roughness: .3 }),
       pagina: S({ color: '#fff', map: tx.pagina, emissive: '#fff', emissiveMap: tx.pagina, emissiveIntensity: .05, roughness: .8, side: T.DoubleSide }),
       stire: S({ color: '#fff', map: tx.stire, emissive: '#fff', emissiveMap: tx.stire, emissiveIntensity: .05, roughness: .6 }),
+      planv: S({ color: '#fff', map: tx.plan, emissive: '#fff', emissiveMap: tx.plan, emissiveIntensity: .2, roughness: .6 }),
       autori: S({ color: '#000', emissive: '#fff', emissiveMap: tx.autori, emissiveIntensity: .3, roughness: .5 }),
       camera: S({ color: this.c.clone().lerp(new T.Color('#2c2550'), .55), roughness: .85, emissive: this.c.clone().lerp(new T.Color('#6f5bd6'), .12), emissiveMap: tx.camera, emissiveIntensity: 0, side: T.BackSide }),
       podea: S({ color: '#4a4166', roughness: .32, metalness: .25, emissive: this.c, emissiveIntensity: 0 }),
@@ -87,6 +90,8 @@ class Etaj {
     this.montanti = new T.Mesh(T.mergeGeometries(gg), mt); this.g.add(this.montanti);
     this.sticla = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ color: '#8fa0ff', roughness: .06, metalness: .4, transparent: true, opacity: .13, depthWrite: false, envMapIntensity: 1.5 }));
     this.sticla.position.set(0, h / 2, d / 2 + .02); this.sticla.userData.etaj = this; this.g.add(this.sticla);
+    // văzut din spate (pe harta 3D), etajul are o fațadă colorată, ca să nu pară stins
+    this.spate = new T.MeshBasicMaterial({ color: this.c, transparent: true, opacity: .1, side: T.BackSide, depthWrite: false }); const sp = new T.Mesh(new T.PlaneGeometry(w, h), this.spate); sp.position.set(0, h / 2, d / 2 + .03); this.g.add(sp);
     this.plafon = new T.MeshBasicMaterial({ color: '#fff' });
     for (const x of [-.3, 0, .3]) { const o = new T.Mesh(new T.BoxGeometry(.9, .025, .16), this.plafon); o.position.set(x * w, h - .03, .2); this.g.add(o); }
     // volum invizibil pentru cursor
@@ -97,8 +102,9 @@ class Etaj {
     m.camera.emissiveIntensity = .03 + p * .62; m.podea.emissiveIntensity = p * .05;
     m.corp.emissiveIntensity = .02 + p * .1; m.inchis.emissiveIntensity = .01 + p * .05; m.lemn.emissiveIntensity = p * .3; m.verde.emissiveIntensity = p * .5;
     m.accent.emissiveIntensity = .18 + L * 1.15; m.ecran.emissiveIntensity = .22 + L * .95;
-    m.pagina.emissiveIntensity = .04 + p * .32; m.stire.emissiveIntensity = .05 + p * .5; m.autori.emissiveIntensity = .2 + L * 1.1;
+    m.pagina.emissiveIntensity = .04 + p * .32; m.stire.emissiveIntensity = .05 + p * .5; m.autori.emissiveIntensity = .2 + L * 1.1; m.planv.emissiveIntensity = .3 + p * .5;
     this.linie.color.copy(this.c).multiplyScalar(.5 + L * 1.5);
+    this.spate.opacity = .1 + L * .4;
     this.plafon.color.copy(this.c).lerp(ALB, .55).multiplyScalar(.03 + p * 2.3);
   }
 }
@@ -125,7 +131,7 @@ const INTERIOR = {
     });
     f.mobil(new T.PlaneGeometry(.5, .68), 'pagina', -2.2, 1.7, .3, (o, t) => { o.position.y = 1.72 + Math.sin(t * .9) * .08; o.rotation.set(-.25, Math.sin(t * .5) * .7 + .3, .08); });
     planta(f, -4.7, -1.9, 1.5); planta(f, 4.9, -2.1, 1.3); f.rot('inchis', 1.7, .42, .75, -4.2, 0, .9, .5, .12); f.rot('inchis', 1.7, .5, .2, -4.36, .36, .62, .5, .09);
-    f.cil('accent', .4, .4, .02, .3, 0, 1.7); f.plan('camera', 3, 1.4, 0, 1.5, -3.05);
+    f.cil('accent', .4, .4, .02, .3, 0, 1.7); f.cutie('inchis', 2.14, 1.44, .06, .1, .86, -3.02); f.plan('planv', 2.04, 1.36, .1, 1.58, -2.97); // planul de evacuare, pe perete
   },
   1(f) { // indicatorul de trasee, termometrul, cele șapte știri
     f.cil('lemn', .06, .07, 2.3, -3.6, 0, .2); [[.35, 2.02, 'accent', 1], [-.5, 1.68, 'corp', -1], [.15, 1.34, 'accent', 1], [-.2, 1.0, 'corp', -1]].forEach(([r, y, m, s]) => f.in(-3.6, y, .2, r, () => { f.cutie(m, 1.15, .24, .05, s * .5, 0, .06); f.pune(new T.CylinderGeometry(.17, .17, .05, 3), m, s * 1.12, .12, .06, Math.PI / 2, s * Math.PI / 2, 0); }));
@@ -236,8 +242,16 @@ class Scena {
     if (o.cursor) {
       const rc = new T.Raycaster(), p = new T.Vector2(); this.vol = this.lista.map(f => f.vol);
       const cauta = ev => { p.set(ev.clientX / innerWidth * 2 - 1, 1 - ev.clientY / innerHeight * 2); rc.setFromCamera(p, this.cam); const h = rc.intersectObjects(this.vol.filter(v => innerWidth >= 900 || !this.corp || (v.userData.etaj.tu === (this.corp === 'turn'))))[0]; return h ? h.object.userData.etaj : null; };
-      addEventListener('pointermove', ev => { this.px = ev.clientX / innerWidth - .5; this.py = ev.clientY / innerHeight - .5; if (this.mod === 'citire' || ev.pointerType === 'touch') return; if (ev.target !== cv) { this.peste(null); return; } this.peste(cauta(ev)); }, { passive: true });
-      let j = null; cv.addEventListener('pointerdown', ev => j = [ev.clientX, ev.clientY]); cv.addEventListener('pointerup', ev => { if (!j || Math.hypot(ev.clientX - j[0], ev.clientY - j[1]) > 8) return; const f = cauta(ev); if (this.mod !== 'citire') this.o.alege(f ? f.n : null); });
+      addEventListener('pointermove', ev => { this.px = ev.clientX / innerWidth - .5; this.py = ev.clientY / innerHeight - .5; if (this.mod === 'citire' || ev.pointerType === 'touch' || this.trag) return; if (ev.target !== cv) { this.peste(null); return; } this.peste(cauta(ev)); }, { passive: true });
+      let j = null, deg = new Map(), dist = 0; const orb = () => this.mod === 'plan' && !this.zbor && this.orb;
+      cv.addEventListener('pointerdown', ev => { j = [ev.clientX, ev.clientY]; if (!orb()) return; deg.set(ev.pointerId, [ev.clientX, ev.clientY]); cv.setPointerCapture(ev.pointerId); dist = 0; });
+      cv.addEventListener('pointermove', ev => { const o = orb(), v = deg.get(ev.pointerId); if (!o || !v) return; const dx = ev.clientX - v[0], dy = ev.clientY - v[1]; deg.set(ev.pointerId, [ev.clientX, ev.clientY]);
+        if (deg.size === 2) { const [a, b] = [...deg.values()], q = Math.hypot(a[0] - b[0], a[1] - b[1]); if (dist) this.apropie(dist / q); dist = q; j = null; return; }
+        if (j && Math.hypot(ev.clientX - j[0], ev.clientY - j[1]) > 6) { if (!this.trag) { this.trag = true; this.peste(null); cv.style.cursor = 'grabbing'; } } if (this.trag) this.roteste(-dx * .0062, dy * .0045); });
+      const gata = ev => { deg.delete(ev.pointerId); dist = 0; if (this.trag) { cv.style.cursor = ''; setTimeout(() => this.trag = false, 0); } };
+      cv.addEventListener('pointerup', ev => { gata(ev); if (!j || Math.hypot(ev.clientX - j[0], ev.clientY - j[1]) > 8) return; const f = cauta(ev); if (this.mod !== 'citire') this.o.alege(f ? f.n : null); }); cv.addEventListener('pointercancel', gata);
+      cv.addEventListener('wheel', ev => { if (!orb()) return; ev.preventDefault(); if (ev.ctrlKey || Math.abs(ev.deltaY) >= Math.abs(ev.deltaX)) this.apropie(Math.exp(Math.max(-60, Math.min(60, ev.deltaY)) * (ev.ctrlKey ? .012 : .0028))); else this.roteste(ev.deltaX * .003, 0); }, { passive: false });
+      cv.addEventListener('dblclick', () => orb() && this.vedere());
     }
     this.lumini(); this.acasa(true);
     if (!this.redus) this.intrare();
@@ -245,7 +259,7 @@ class Scena {
   }
   imprejurimi() {
     const s = this.s, r = sir(17), hT = BAZA + 9 * TURN.H, hA = BAZA + 7 * ANEXA.H;
-    s.add(new T.HemisphereLight('#6a63d8', '#0a0720', .28)); const luna = new T.DirectionalLight('#8f8cff', .3); luna.position.set(-30, 40, 35); s.add(luna);
+    this.emis = new T.HemisphereLight('#8a83f0', '#2a2258', .28); s.add(this.emis); const luna = new T.DirectionalLight('#8f8cff', .3); luna.position.set(-30, 40, 35); s.add(luna);
     const mb = new T.MeshStandardMaterial({ color: '#231c46', roughness: .5, metalness: .5 }), mv = new T.MeshBasicMaterial({ color: '#7d6bff' });
     const cut = (m, w, h, d, x, y, z) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y + h / 2, z); s.add(o); (this.ext ||= []).push([o, x < 7.5]); return o; };
     for (const [c, h] of [[TURN, hT], [ANEXA, hA]]) { cut(mb, c.W + 1.4, BAZA - .1, c.D + 1.4, c.x, 0, c.z); for (let i = 0; i < 4; i++) cut(mb, 4 + i * .3, (4 - i) * .3, .5, c.x, 0, c.z + c.D / 2 + .9 + i * .5); cut(mb, c.W + .7, .3, c.D + .7, c.x, h, c.z); cut(mv, c.W + .74, .05, .05, c.x, h + .27, c.z + c.D / 2 + .36); cut(mv, .05, .05, c.D + .7, c.x - c.W / 2 - .36, h + .27, c.z); }
@@ -263,13 +277,19 @@ class Scena {
     this.pata = new T.Mesh(new T.PlaneGeometry(46, 34), new T.MeshBasicMaterial({ map: tx.halou, color: '#4338b8', transparent: true, opacity: .55, depthWrite: false, blending: T.AdditiveBlending })); this.pata.rotation.x = -Math.PI / 2; this.pata.position.set(4, .03, 7); s.add(this.pata);
     const cer = new T.Mesh(new T.SphereGeometry(195, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec3 p; void main(){ float h = clamp(p.y*1.7+.06,0.,1.); vec3 c = mix(vec3(.052,.036,.17), vec3(.006,.005,.026), pow(h,.55)); gl_FragColor = vec4(c,1.); }' })); s.add(cer);
     const n = this.mic ? 70 : 150, og = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1).translate(0, .5, 0), new T.MeshStandardMaterial({ color: '#141033', roughness: .9, emissive: '#fff', emissiveMap: tx.oras, emissiveIntensity: .5 }), n), M = new T.Matrix4(), q = new T.Quaternion();
-    for (let i = 0; i < n; i++) { const a = -Math.PI * (.04 + r() * .92), d = 62 + r() * 80; M.compose(V(Math.cos(a) * d * 1.3, 0, Math.sin(a) * d - 5), q, V(5 + r() * 8, 4 + r() * r() * 34, 5 + r() * 7)); og.setMatrixAt(i, M); } s.add(og);
+    for (let i = 0; i < n; i++) { const a = -Math.PI * (.04 + r() * .92), d = 62 + r() * 80; M.compose(V(Math.cos(a) * d * 1.3, 0, Math.sin(a) * d - 5), q, V(5 + r() * 8, 4 + r() * r() * 34, 5 + r() * 7)); og.setMatrixAt(i, M); } s.add(og); this.oras = og;
+    // doar pentru harta 3D: oraș de jur împrejur, mai departe, și o platformă rotundă cu gradații
+    const hs = this.harta = new T.Group(), n2 = this.mic ? 90 : 170, o2 = new T.InstancedMesh(og.geometry, og.material, n2); for (let i = 0; i < n2; i++) { const a = r() * 6.283, d = 112 + r() * 52; M.compose(V(6 + Math.cos(a) * d, 0, Math.sin(a) * d), q, V(6 + r() * 9, 5 + r() * r() * 36, 6 + r() * 8)); o2.setMatrixAt(i, M); } hs.add(o2);
+    const vm = new T.MeshBasicMaterial({ color: '#25c984', fog: false }), vs = new T.MeshBasicMaterial({ color: '#0f6b4b', fog: false }); for (const [R, g, m] of [[20.5, .07, vm], [19.4, .03, vs], [13, .025, vs], [6.5, .025, vs]]) { const o = new T.Mesh(new T.TorusGeometry(R, g, 6, 120), m); o.rotation.x = Math.PI / 2; o.position.set(6.2, .06, 0); hs.add(o); }
+    const gr = []; for (let i = 0; i < 72; i++) { const l = i % 6 ? .5 : 1.2, g = new T.BoxGeometry(l, .04, .06); g.translate(20.3 - l / 2, 0, 0); g.rotateY(i / 72 * Math.PI * 2); gr.push(g); } const ti = new T.Mesh(T.mergeGeometries(gr), vm); ti.position.set(6.2, .06, 0); hs.add(ti); hs.visible = false; s.add(hs);
     const np = this.mic ? 140 : 420, pa = new Float32Array(np * 3); for (let i = 0; i < np; i++) { pa[i * 3] = (r() - .4) * 60; pa[i * 3 + 1] = r() * 34; pa[i * 3 + 2] = -14 + r() * 44; } const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pa, 3)); this.praf = new T.Points(pg, new T.PointsMaterial({ size: .11, map: tx.halou, color: '#c9bfff', transparent: true, opacity: .5, depthWrite: false, blending: T.AdditiveBlending })); s.add(this.praf);
     const ns = 700, sa = new Float32Array(ns * 3); for (let i = 0; i < ns; i++) { const a = r() * 6.28, h = .08 + r() * .9; sa.set([Math.cos(a) * 185 * Math.sqrt(1 - h * h), h * 185, Math.sin(a) * 185 * Math.sqrt(1 - h * h)], i * 3); } const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sa, 3)); s.add(new T.Points(sg, new T.PointsMaterial({ size: 1.1, sizeAttenuation: false, color: '#b9b4ff', transparent: true, opacity: .5, fog: false })));
   }
   marime() { const w = innerWidth, h = innerHeight; this.r.setPixelRatio(this.pr); this.r.setSize(w, h, false); if (this.comp) { this.comp.setPixelRatio(this.pr); this.comp.setSize(w, h); } this.cam.aspect = w / h; this.reaseaza && this.reaseaza(true); this.nev = true; }
   /* unghiul din care se vede toată clădirea; pe ecrane înguste, câte un corp pe rând */
+  iesePlan() { this.oras.visible = true; this.harta.visible = false; this.gox = this.goy = 0; this.zbor = null; this.orb = null; }
   acasa(brusc) {
+    this.iesePlan();
     this.mod = 'acasa'; this.activ = null; this.reaseaza = this.acasa; this.arataCorp(innerWidth < 900 && this.corp ? this.corp === 'turn' : null);
     const a = innerWidth / innerHeight, ing = innerWidth < 900, lat = innerWidth;
     if (ing) {
@@ -281,9 +301,39 @@ class Scena {
     }
     this.gFov = 28; this.pornire(brusc);
   }
+  /* planul de evacuare: aceeași clădire, cu loc pentru lista de situații; pe telefon clădirea urcă în jumătatea de sus */
+  plan(brusc) {
+    const alta = this.mod !== 'plan'; this.mod = 'plan'; this.activ = null; this.zbor = null; this.reaseaza = this.plan; this.arataCorp(null); this.oras.visible = false; this.harta.visible = true;
+    const a = innerWidth / innerHeight, ing = innerWidth < 900, k = Math.tan((ing ? 22 : 14) * Math.PI / 180); this.gFov = ing ? 44 : 28; this.d0 = (ing ? Math.max(76, 32 / a) : Math.max(35, 60 / a)) / 2 / k;
+    this.gox = ing ? 0 : Math.min(190, innerWidth * .125); this.goy = ing ? -innerHeight * .245 : 0;
+    if (alta || !this.orb) { this.orb = { th: -1.15, ph: .32, z: 1.12, gth: -.24, gph: .13, gz: 1, f: null }; if (brusc || this.redus) Object.assign(this.orb, { th: -.24, ph: .13, z: 1 }); }
+    this.orbita(); this.pornire(brusc);
+  }
+  roteste(a, b) { const o = this.orb; if (!o) return; o.gth += a; o.gph = Math.max(.03, Math.min(1.15, o.gph + b)); this.nev = true; }
+  apropie(k) { const o = this.orb; if (!o) return; o.gz = Math.max(.3, Math.min(1.3, o.gz * k)); this.nev = true; }
+  vedere() { const o = this.orb; o.gth = Math.round((o.gth + .24) / 6.2832) * 6.2832 - .24; o.gph = .13; o.gz = 1; this.nev = true; }
+  orbita() { const o = this.orb, c = this._c ||= V(), q = Math.max(0, Math.min(1, (1 - o.z) / .5)); c.set(6.2, 13.4, -.8); if (o.f) { const f = o.f; (this._d ||= V()).set(f.cfg.x, f.y0 + 1.2, f.cfg.z); c.lerp(this._d, q); } const D = this.d0 * o.z; this.gTin.copy(c); this.gPoz.set(c.x + Math.sin(o.th) * Math.cos(o.ph) * D, Math.max(.8, c.y + Math.sin(o.ph) * D), c.z + Math.cos(o.th) * Math.cos(o.ph) * D); }
+  /* „Parcurgeți traseul”: camera zboară de-a lungul liniei verzi și intră pe etaj */
+  parcurge(cb) { if (!this.tras || this.redus) return cb(); const u = this.tras.u; u.t = 1; this.zbor = { t: 0, d: Math.min(4.2, 1.6 + u.c.getLength() * .07), c: u.c, A: this.poz.clone(), B: this.tin.clone(), cb }; this.gox = this.goy = 0; this.tr = null; }
+  /* traseul verde: de la intrare (sau de la etajul curent) până la etajul potrivit situației */
+  traseu(de, la) {
+    this.curata(); const B = this.et[la], A = de && this.et[de]; if (!B) return;
+    const lat = f => f.tu ? TURN.W / 2 + .95 : ANEXA.x - ANEXA.W / 2 - .95, fata = f => f.cfg.z + f.cfg.D / 2 + .75, yb = B.y0 + 1.1, P = [];
+    if (A) { P.push(V(A.cfg.x, A.y0 + 1.1, fata(A)), V(lat(A), A.y0 + 1.1, fata(A))); } else P.push(V(0, .45, 6.2), V(lat(B), .45, B.tu ? 6.2 : fata(B)));
+    if (A && A.tu !== B.tu) { const yp = BAZA + 4 * TURN.H + PLACA + .9; P.push(V(lat(A), yp, fata(A)), V(lat(B), yp, fata(B))); }
+    P.push(V(lat(B), yb, fata(B))); const cap = V(B.cfg.x + (B.tu ? 1.4 : -1.2), yb, fata(B)); P.push(cap);
+    const Q = P.filter((p, i) => !i || p.distanceTo(P[i - 1]) > .05), c = new T.CurvePath(); let u = Q[0];
+    for (let i = 1; i < Q.length; i++) { if (i === Q.length - 1) { c.add(new T.LineCurve3(u, Q[i])); break; } const R = Math.min(.8, u.distanceTo(Q[i]) / 2, Q[i].distanceTo(Q[i + 1]) / 2), a = Q[i].clone().add(u.clone().sub(Q[i]).setLength(R)), b = Q[i].clone().add(Q[i + 1].clone().sub(Q[i]).setLength(R)); c.add(new T.LineCurve3(u, a)); c.add(new T.QuadraticBezierCurve3(a, Q[i], b)); u = b; }
+    const L = c.getLength(), n = Math.ceil(L * 5), g = new T.TubeGeometry(c, n, .17, 8, false), tx2 = tx.dungi.clone(); tx2.needsUpdate = true; tx2.repeat.set(L / 1.5, 1);
+    const m = new T.MeshBasicMaterial({ color: new T.Color('#2ce08f').multiplyScalar(1.25), map: tx2, fog: false }), G = this.tras = new T.Group(); G.add(new T.Mesh(g, m)); const xr = new T.Mesh(g, new T.MeshBasicMaterial({ color: '#2ce08f', transparent: true, opacity: .22, depthTest: false, depthWrite: false, fog: false })); xr.renderOrder = 5; G.add(xr);
+    const vf = new T.Mesh(new T.ConeGeometry(.52, 1.1, 20), new T.MeshBasicMaterial({ color: new T.Color('#2ce08f').multiplyScalar(1.25) })); vf.position.copy(cap); vf.rotation.z = B.tu ? Math.PI / 2 : -Math.PI / 2; G.add(vf);
+    const aici = new T.Mesh(new T.SphereGeometry(.42, 20, 14), new T.MeshBasicMaterial({ color: new T.Color('#ff8a3c').multiplyScalar(1.3) })); aici.position.copy(Q[0]); G.add(aici);
+    G.u = { c, g, tx2, vf, tot: g.index.count, t: this.redus ? 1 : 0, d: Math.min(2.2, .7 + L * .035) }; this.s.add(G); this.nev = true;
+  }
+  curata() { if (!this.tras) return; this.s.remove(this.tras); this.tras.traverse(o => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } }); this.tras.u.tx2.dispose(); this.tras = null; this.nev = true; }
   arataCorp(tu) { for (const f of this.lista) f.g.visible = tu === null || f.tu === tu; for (const [o, t] of this.ext) o.visible = tu === null || t === tu; }
   etaj(n, brusc) {
-    const f = this.et[n]; if (!f) return; this.arataCorp(innerWidth < 900 ? f.tu : null); const schimb = this.mod === 'citire'; this.mod = 'etaj'; this.activ = f; this.reaseaza = b => this.etaj(n, b);
+    const f = this.et[n]; if (!f) return; this.iesePlan(); this.arataCorp(innerWidth < 900 ? f.tu : null); const schimb = this.mod === 'citire'; this.mod = 'etaj'; this.activ = f; this.reaseaza = b => this.etaj(n, b);
     const c = f.cfg, y = f.y0 + f.h / 2, a = innerWidth / innerHeight, ing = innerWidth < 900;
     if (ing) { const w = c.W * 1.12, d = w / a / 2 / Math.tan(14 * Math.PI / 180); const vh = 2 * d * Math.tan(14 * Math.PI / 180); this.gTin.set(c.x, y - vh * .22, c.z); this.gPoz.set(c.x - d * .1, y + d * .06 - vh * .1, c.z + d); }
     else { const d = Math.max(30, 52 / a); this.gTin.set(c.x + (f.tu ? 4.6 : 5.2) * Math.min(1.1, a / 1.7), y - .1, c.z); this.gPoz.set(this.gTin.x - 7.5, y + 2.6, c.z + d); }
@@ -291,6 +341,7 @@ class Scena {
   }
   /* camera din interiorul etajului: t (0–1) urmează lectura, de la stânga la dreapta */
   citeste(n, t, brusc) {
+    if (this.mod !== 'citire') this.iesePlan();
     const f = this.et[n]; if (!f) return; const alt = this.activ !== f || this.mod !== 'citire'; this.mod = 'citire'; this.activ = f; this.reaseaza = b => this.citeste(n, this.tc, b); this.tc = t;
     this.arataCorp(innerWidth < 900 ? f.tu : null); const c = f.cfg, a = innerWidth / innerHeight, u = t * 2 - 1, am = c.W * (a < 1 ? .33 : .2);
     this.gPoz.set(c.x + u * am * 1.1 - Math.sin(u * 1.5) * .8, f.y0 + 1.42 - Math.abs(u) * .1, c.z + c.D / 2 + (a < 1 ? 1.5 : 1.55) - Math.cos(u * 3) * .4); this.gTin.set(c.x + u * am * 1.35 , f.y0 + (a < 1 ? .95 : 1.0), c.z - c.D * .3); this.gFov = a < 1 ? 56 : 48;
@@ -307,12 +358,17 @@ class Scena {
   peste(f) { if (this.sub === f) return; this.sub = f; this.cv.style.cursor = f ? 'pointer' : ''; this.o.peste && this.o.peste(f ? f.n : null); this.lumini(); }
   marcheaza(m) { this.semn = m; this.lumini(); }
   citite(c) { this.cit = c; this.lumini(); }
-  lumini() { for (const f of this.lista) { let L = .2 + ((this.cit && this.cit[f.n]) || 0) * .3; if (this.semn) L = this.semn[f.n] ? .35 + .65 * this.semn[f.n] : .05; if (f === this.sub) L = Math.max(L, .78); if (this.activ) L = f === this.activ ? 1 : Math.min(L, .1); f.tinta = L; } this.nev = true; }
+  lumini() { for (const f of this.lista) { let L = .2 + ((this.cit && this.cit[f.n]) || 0) * .3; if (this.semn) L = this.semn[f.n] ? .35 + .65 * this.semn[f.n] : this.mod === 'plan' ? .2 : .05; if (f === this.sub) L = Math.max(L, .78); if (this.activ) L = f === this.activ ? 1 : Math.min(L, .1); f.tinta = L; } this.nev = true; }
   pas() {
     const acum = performance.now(); if (this.ult && acum - this.ult < (this.lent ? 48 : 14)) return; const real = Math.min(.3, (acum - (this.ult || acum)) / 1000), dt = Math.min(.05, real); this.ult = acum;
     if (!this.viu || document.hidden) return; let misc = this.nev;
     if (this.activ !== this._ua) { this._ua = this.activ; this.lumini(); }
-    if (this.tr) { const q = this.tr; q.t += real / q.d; const k = Math.min(1, q.t), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; if (q.c) { q.c.points[3].copy(this.gPoz); q.c.getPoint(e, this.poz); } else this.poz.lerpVectors(q.A, this.gPoz, e); this.tin.lerpVectors(q.B, this.gTin, e); this.fov = q.f + (this.gFov - q.f) * e; if (k >= 1) this.tr = null; misc = true; }
+    const O = this.mod === 'plan' && this.orb;
+    if (O && !this.zbor) { const k = 1 - Math.exp(-dt * 7), e = Math.abs(O.gth - O.th) + Math.abs(O.gph - O.ph) + Math.abs(O.gz - O.z); if (e > .0004) { const kk = this.redus ? 1 : k; O.th += (O.gth - O.th) * kk; O.ph += (O.gph - O.ph) * kk; O.z += (O.gz - O.z) * kk; misc = true; } this.orbita(); }
+    for (const [v, g] of [['ox', 'gox'], ['oy', 'goy']]) { const q = (this[g] || 0) - (this[v] || 0); if (Math.abs(q) > .4) { this[v] = (this[v] || 0) + q * (this.redus ? 1 : 1 - Math.exp(-real * 5)); this._of = true; misc = true; } }
+    if (this.zbor) { const z = this.zbor; z.t = Math.min(1, z.t + real / z.d); const e = z.t < .5 ? 2 * z.t * z.t : 1 - Math.pow(-2 * z.t + 2, 2) / 2, P = z.c.getPointAt(e), L = z.c.getPointAt(Math.min(1, e + .05)), a = Math.min(1, z.t * 3.2), m = a * a * (3 - 2 * a), dep = 13 - 9.5 * e; P.x -= 1.2; P.y += 1.7; P.z += dep; this.poz.lerpVectors(z.A, P, m); this.tin.lerpVectors(z.B, L, m); misc = true; if (z.t >= 1) { this.zbor = null; z.cb(); } }
+    else if (this.tr) { const q = this.tr; q.t += real / q.d; const k = Math.min(1, q.t), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; if (q.c) { q.c.points[3].copy(this.gPoz); q.c.getPoint(e, this.poz); } else this.poz.lerpVectors(q.A, this.gPoz, e); this.tin.lerpVectors(q.B, this.gTin, e); this.fov = q.f + (this.gFov - q.f) * e; if (k >= 1) this.tr = null; misc = true; }
+    else if (O) { this.poz.copy(this.gPoz); this.tin.copy(this.gTin); }
     else { const k = 1 - Math.exp(-dt * 5); const d = this.poz.distanceTo(this.gPoz) + this.tin.distanceTo(this.gTin); if (d > .002) { this.poz.lerp(this.gPoz, k); this.tin.lerp(this.gTin, k); misc = true; } }
     if (!this.redus) { this.sx += (this.px - this.sx) * .05; this.sy += (this.py - this.sy) * .05; }
     for (const f of this.lista) {
@@ -324,10 +380,13 @@ class Scena {
     }
     const a = this.activ; if (a) { const L = a.nivel, p = a.g.position, w = a.w; this.lp[0].position.set(p.x - w * .27, p.y + a.h - .4, p.z + 1.2); this.lp[1].position.set(p.x + w * .3, p.y + a.h - .4, p.z + .6); this.lp.forEach(l => { l.color.copy(a.c).lerp(ALB, .5); l.intensity = 9 * L * L; }); this.sp.position.set(p.x + 1, p.y + a.h - .12, p.z + 2.6); this.sp.target.position.set(p.x - .4, p.y, p.z - 1.2); this.sp.color.copy(a.c).lerp(ALB, .75); this.sp.intensity = 26 * L * L; this.pata.material.color.copy(a.c).lerp(new T.Color('#4338b8'), .6); } else { this.lp.forEach(l => l.intensity *= .9); this.sp.intensity *= .9; }
     const t = (acum - this.t0) / 1000;
-    if (this.animat && !this.redus) { misc = true; for (const f of this.lista) if (!a || f === a || this.mod === 'acasa') for (const g of f.anim) g(t); this.praf.position.y = Math.sin(t * .1) * .8; this.praf.rotation.y = t * .004; this.far.material.color.setScalar(.25).offsetHSL(0, 0, 0); this.far.material.color.setRGB(1.6 * (.4 + .6 * Math.max(0, Math.sin(t * 1.6))), .35, .3); }
+    if (this.animat && !this.redus) { misc = true; for (const f of this.lista) if (!a || f === a || this.mod === 'acasa' || this.mod === 'plan') for (const g of f.anim) g(t); this.praf.position.y = Math.sin(t * .1) * .8; this.praf.rotation.y = t * .004; this.far.material.color.setScalar(.25).offsetHSL(0, 0, 0); this.far.material.color.setRGB(1.6 * (.4 + .6 * Math.max(0, Math.sin(t * 1.6))), .35, .3); }
     else if (!this._una) { this._una = true; for (const f of this.lista) for (const g of f.anim) g(1.2); misc = true; }
+    if (this.tras) { const q = this.tras.u; if (q.t < 1) { q.t = Math.min(1, q.t + real / q.d); misc = true; } const e = 1 - Math.pow(1 - q.t, 2); q.g.setDrawRange(0, Math.floor(q.tot * e / 48) * 48); q.vf.visible = q.t > .97; if (!this.redus) q.tx2.offset.x = -(t * .9) % 1; }
     if (!misc) return; this.nev = false;
-    const par = this.mod === 'citire' ? .5 : this.mod === 'etaj' ? 1.6 : 4.5; this.cam.position.set(this.poz.x + this.sx * par, this.poz.y - this.sy * par * .45, this.poz.z); this.cam.lookAt(this.tin); if (Math.abs(this.cam.fov - this.fov) > .01 || this._a !== this.cam.aspect) { this.cam.fov = this.fov; this._a = this.cam.aspect; this.cam.updateProjectionMatrix(); } this.cam.updateMatrixWorld();
+    { const sp = O ? Math.max(0, .25 - Math.cos(O.th)) : 0; this.emis.intensity = .26 + sp * .62; this.s.environmentIntensity = .09 + sp * .07; } // privită din spate, clădirea primește lumină în plus
+    const par = this.mod === 'plan' ? 0 : this.mod === 'citire' ? .5 : this.mod === 'etaj' ? 1.6 : 4.5; this.cam.position.set(this.poz.x + this.sx * par, this.poz.y - this.sy * par * .45, this.poz.z); this.cam.lookAt(this.tin); if (Math.abs(this.cam.fov - this.fov) > .01 || this._a !== this.cam.aspect) { this.cam.fov = this.fov; this._a = this.cam.aspect; this.cam.updateProjectionMatrix(); this._of = true; } if (this._of) { this._of = false; if (Math.abs(this.ox || 0) + Math.abs(this.oy || 0) > .5) this.cam.setViewOffset(innerWidth, innerHeight, -(this.ox || 0), -(this.oy || 0), innerWidth, innerHeight); else this.cam.clearViewOffset(); } this.cam.updateMatrixWorld();
+    this.s.fog.near = this.mod === 'plan' ? this.d0 + 18 : Math.max(62, this.poz.z + 4); this.s.fog.far = this.s.fog.near + (this.mod === 'plan' ? 210 : 128);
     if (this.refl) this.refl.visible = this.mod !== 'citire' || !!this.tr;
     this.comp ? this.comp.render() : this.r.render(this.s, this.cam); this.cadru = (this.cadru || 0) + 1;
     // pe un calculator lent, coboară rezoluția și renunță la strălucire
@@ -335,6 +394,9 @@ class Scena {
     this.o.cadru && this.o.cadru(this);
   }
   /* unde cade pe ecran marginea unui etaj (pentru etichete) */
+  /* marginea din stânga (-1) sau din dreapta (1) a etajului, așa cum se vede din unghiul curent */
+  margine(f, sn) { const v = this._v ||= V(), c = f.cfg; let b = null; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { v.set(c.x + sx * (c.W / 2 + .3), f.g.position.y + .5, c.z + sz * (c.D / 2 + .3)).project(this.cam); if (v.z > 1) continue; const x = (v.x + 1) / 2 * innerWidth; if (!b || x * sn > b[0] * sn) b = [x, (1 - v.y) / 2 * innerHeight]; } return b; }
+  mijloc(f) { const v = this._v ||= V(); v.set(f.cfg.x, 10, f.cfg.z).project(this.cam); return v.x; }
   punct(f, st) { const v = this._v ||= V(), c = f.cfg; v.set(c.x + (st ? -1 : 1) * (c.W / 2 + .3), f.g.position.y + .02, c.z + c.D / 2 + .28).project(this.cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }
 }
 window.Scena = Scena;

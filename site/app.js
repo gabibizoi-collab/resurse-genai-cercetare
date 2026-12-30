@@ -14,14 +14,14 @@ B.dataset.corp = 'turn';
 /* ---------- scena ---------- */
 const etich = {}; $$('.eticheta').forEach(a => etich[a.dataset.n] = a);
 function asaza(s) {
-  if (B.dataset.mod === 'citire') return;
+  if (B.dataset.mod === 'citire') return; if (B.dataset.mod === 'plan') return asazaSemne(s);
   const ing = ingust(), etaj = B.dataset.mod === 'etaj';
   let sus = 1e9, corpul = null; // etichetele se așază de jos în sus, fără să se suprapună
   for (const f of s.lista) {
-    if (!f.g.visible) { etich[f.n].classList.remove('gata'); continue; } const a = etich[f.n], st = f.tu || ing, [x, y] = s.punct(f, st); 
+    if (!f.g.visible) { etich[f.n].classList.remove('gata'); continue; } const a = etich[f.n], st = f.tu || (ing && B.dataset.mod !== 'plan'), [x, y] = s.punct(f, st); 
     if (ing) { const mx = Math.round(x - 16) + 'px'; if (a.style.maxWidth !== mx) { a.style.maxWidth = mx; a._t = ''; } } else { const mx = st ? '' : Math.max(60, Math.min(330, Math.round(innerWidth - x - 26))) + 'px'; if (a.style.maxWidth !== mx) { a.style.maxWidth = mx; a._t = ''; } }
     const w = a._w ||= 0; if (!w || a._t !== a.className) { a._w = a.offsetWidth; a._h = a.offsetHeight; a._t = a.className; }
-    if (etaj) { const mic = st && x - 18 - (a._lat ||= a.classList.contains('strans') ? 0 : a._w) < 12; if (mic !== a.classList.contains('strans')) { a.classList.toggle('strans', mic); a._w = a.offsetWidth; a._h = a.offsetHeight; a._t = a.className; } } else if (a.classList.contains('strans')) { a.classList.remove('strans'); a._w = a.offsetWidth; a._h = a.offsetHeight; a._t = a.className; }
+    if (B.dataset.mod === 'plan') { const m = ing || (f.n !== planLa && f.n !== planDe); if (m !== a.classList.contains('strans')) { a.classList.toggle('strans', m); a._w = a.offsetWidth; a._h = a.offsetHeight; a._t = a.className; } } else if (etaj) { const mic = st && x - 18 - (a._lat ||= a.classList.contains('strans') ? 0 : a._w) < 12; if (mic !== a.classList.contains('strans')) { a.classList.toggle('strans', mic); a._w = a.offsetWidth; a._h = a.offsetHeight; a._t = a.className; } } else if (a.classList.contains('strans')) { a.classList.remove('strans'); a._w = a.offsetWidth; a._h = a.offsetHeight; a._t = a.className; }
     const X = st ? x - a._w - (ing ? 12 : 18) : x + 18, vis = !(etaj && s.activ && s.activ.tu !== f.tu) && !(f.val && performance.now() < f.val) && y > 40 && y < innerHeight - 8;
     if (corpul !== f.tu) { corpul = f.tu; sus = 1e9; } const Y = Math.round(Math.min(y - 10 - a._h / 2, sus - a._h - 3)); sus = Y;
     a.style.transform = `translate(${Math.round(X)}px,${Y}px)`; a.classList.toggle('gata', vis);
@@ -31,7 +31,7 @@ function asaza(s) {
 function porneste3d() {
   try {
     scena = new Scena($('#scena'), ET, { redus, mic: ingust() || (navigator.hardwareConcurrency || 8) < 4, cursor: true, cadru: asaza,
-      peste: n => { for (const k in etich) etich[k].classList.toggle('sub', k === n); }, alege: n => n ? mergi(dupaN[n].id, 'etaj') : (B.dataset.mod === 'etaj' && mergi('')) });
+      peste: n => { for (const k in etich) etich[k].classList.toggle('sub', k === n); }, alege: n => B.dataset.mod === 'plan' ? n && dinCladire(n) : n ? mergi(dupaN[n].id, 'etaj') : (B.dataset.mod === 'etaj' && mergi('')) });
     scena.corp = 'turn'; scena.animat = true; scena.citite(citit); window.__scena = scena;
   } catch (e) { console.warn('Fără WebGL:', e); scena = null; B.classList.add('fara-webgl'); fallback(); }
 }
@@ -44,12 +44,62 @@ history.scrollRestoration = 'manual';
 const gaseste = id => id && (document.getElementById(id) || document.getElementById(decodeURIComponent(id)));
 function mergi(id, mod, inloc) { if (!inloc) history.replaceState({ ...history.state, y: scrollY }, ''); history[inloc ? 'replaceState' : 'pushState']({ mod: mod || '', y: null }, '', '#' + id); arata(id, mod); }
 function arata(id, mod, y) {
-  inchideTot();
+  inchideTot(); if (id === 'plan-evacuare') return arataPlan(); ascundePlan();
   if (mod === 'etaj') { const e = ET.find(x => x.id === id); if (e) return arataEtaj(e); }
   const t = gaseste(id); const c = t && t.closest('.capitol');
   if (!c) return arataAcasa();
   arataCapitol(c, t, y);
 }
+/* ---------- planul de evacuare: situațiile, trimiterile și regulile vin din Partea 1 ---------- */
+let planLa = null, planDe = null, SIT = null;
+const EXIT = '<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M11 3H4v14h7M8 10h9m-3.4-3.6L17 10l-3.4 3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function situatii() {
+  if (SIT) return SIT; const t = $('#f-02-partea-1 .tabel table');
+  return SIT = $$('tbody tr', t).map(r => { const c = [...r.children], a = $('a', c[2]), id = a.getAttribute('href').slice(1), k = gaseste(id).closest('.capitol'); return { ce: c[0].textContent.trim(), gasiti: c[1].textContent.trim(), la: a.textContent.replace(/\s*→\s*$/, '').trim(), id, e: ET.find(x => 'f-' + x.f === k.id) }; });
+}
+function deschidePlan() { const e = cap && ET.find(x => x.f === cap.id.slice(2)); history.replaceState({ ...history.state, y: scrollY }, ''); history.pushState({ mod: 'plan', aici: e ? e.n : null }, '', '#plan-evacuare'); arata('plan-evacuare'); }
+function inchidePlan() { if (history.state && history.state.aici) history.back(); else mergi(''); }
+function ascundePlan() { B.classList.remove('zbor'); $('#semne').hidden = $('#roata').hidden = true; const p = $('#plan'); if (p.hidden) return; p.hidden = true; planLa = planDe = null; if (scena) { scena.curata(); scena.marcheaza(null); } }
+const semne = {};
+/* indicatoarele agățate de clădire: numărul fiecărui etaj și situațiile care duc acolo */
+function faSemne() {
+  const g = $('#semne'); if (g.children.length) return; ET.forEach(e => { const l = situatii().map((x, i) => [x, i]).filter(([x]) => x.e === e), d = el('div', 'semn-et' + (l.length ? ' cu' : ''), `<b>${e.n}</b>`); d.style.setProperty('--c', e.culoare); if (l.length) { const c = el('span', 'cuv'); l.forEach(([x, i]) => { const b = el('button', '', esc(x.ce)); b.type = 'button'; b.dataset.i = i; b.onclick = () => alegeSit(i); c.append(b); }); d.append(c); } semne[e.n] = d; g.append(d); });
+}
+function asazaSemne(s) {
+  if (s.zbor) { $('#semne').classList.remove('gata'); return; } $('#semne').classList.add('gata');
+  const lat = innerWidth >= 1200, q = s.mijloc(s.et.P) - s.mijloc(s.et.A); if (asazaSemne.st === undefined || Math.abs(q) > .035) asazaSemne.st = q < 0 ? -1 : 1; const st = asazaSemne.st, panou = lat ? $('#plan').getBoundingClientRect() : null; let sus = 1e9, corpul = null;
+  for (const f of s.lista) {
+    const d = semne[f.n], sn = f.tu ? st : -st, m = s.margine(f, sn); if (!m) { d.style.visibility = 'hidden'; continue; } if (corpul !== f.tu) { corpul = f.tu; sus = 1e9; }
+    const st0 = panou && m[1] < panou.bottom + 30 ? panou.right + 8 : 8, liber = sn < 0 ? m[0] - 26 - st0 : innerWidth - m[0] - 34, mic = !lat || liber < 135; if (d._mic !== mic) { d._mic = mic; d.classList.toggle('mic', mic); } const mw = Math.round(Math.max(40, Math.min(270, liber)) / 10) * 10; if (d._mw !== mw) { d._mw = mw; d.style.maxWidth = mw + 'px'; d._w = 0; } d.classList.toggle('dr', sn > 0); if (!d._w || d._k !== d.className) { d._k = d.className; d._w = d.offsetWidth; d._h = d.offsetHeight; }
+    const y = Math.min(m[1] - d._h / 2 - 6, sus - d._h - 3), x = sn < 0 ? m[0] - d._w - 16 : m[0] + 16; sus = y; const ac = panou && x < panou.right + 2 && y < panou.bottom + 2; d.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; d.style.visibility = y < 58 || y > innerHeight - 10 || ac ? 'hidden' : '';
+  }
+}
+function dinCladire(n) { const l = situatii().map((x, i) => [x, i]).filter(([x]) => x.e.n === n); if (!l.length) return; const k = l.findIndex(([, i]) => i === planI); if (l.length === 1 && k === 0) return; alegeSit(l[(k + 1) % l.length][1]); }
+let planI = -1;
+function arataPlan() {
+  B.dataset.mod = 'plan'; $('#panou').hidden = true; $('#cititor').hidden = true; cap = null; activ(null); scrollTo(0, 0); document.title = 'Plan de evacuare · Resurse GenAI în cercetare'; planI = -1;
+  planDe = (history.state && history.state.aici) || null; planLa = null; const e = planDe && dupaN[planDe], p = $('#plan'), reg = $('#b_h2_1').closest('.fereastra').nextElementSibling.querySelector('ol').cloneNode(true); faSemne();
+  p.innerHTML = `<button type="button" class="inchide" aria-label="Închideți planul">✕</button><h2>Plan de evacuare</h2><p class="aici"><i></i>Vă aflați aici: ${e ? esc(e.nume) + ', ' + esc(e.titlu) : 'la intrare'}</p><div class="file" role="group" aria-label="Ce arată planul"><button type="button" aria-pressed="true" data-fila="trasee">Trasee</button><button type="button" aria-pressed="false" data-fila="urgenta">În caz de urgență</button></div><div class="trasee"><p class="intro">Alegeți situația. Traseul verde vă duce la etajul sau la anexa potrivită.</p><div class="ales" aria-live="polite"></div><button type="button" class="ca-lista" aria-expanded="false">Vedeți situațiile ca listă</button><div class="lista"></div></div><div class="urgenta" hidden></div><a class="afis" href="Plan_de_evacuare_A4.pdf" target="_blank" rel="noopener">Afișul A4, de tipărit (PDF)</a>`;
+  situatii().forEach((x, i) => { const d = el('div', 'sit', `<button type="button" aria-expanded="false"><span>${esc(x.ce)}</span><b>${x.e.n}</b></button><div hidden>${detalii(x)}</div>`); d.style.setProperty('--c', x.e.culoare); $('button', d).onclick = () => alegeSit(planI === i ? -1 : i); $('b', d).setAttribute('aria-label', x.e.nume); $('.lista', p).append(d); });
+  $$('a', reg).forEach(a => { a.target = '_blank'; }); $$('dfn', reg).forEach(d => d.replaceWith(d.textContent)); $('.urgenta', p).append(reg);
+  $('.ca-lista', p).onclick = ev => { const v = p.classList.toggle('cu-lista'); ev.target.setAttribute('aria-expanded', v); ev.target.textContent = v ? 'Ascundeți lista' : 'Vedeți situațiile ca listă'; asazaCurand(); };
+  $('.inchide', p).onclick = inchidePlan; $$('[data-fila]', p).forEach(b => b.onclick = () => { $$('[data-fila]', p).forEach(x => x.setAttribute('aria-pressed', x === b)); $('.trasee', p).hidden = b.dataset.fila !== 'trasee'; $('.urgenta', p).hidden = b.dataset.fila !== 'urgenta'; p.scrollTop = 0; asazaCurand(); });
+  p.classList.toggle('cu-lista', !scena); p.hidden = false; p.scrollTop = 0; $('#semne').hidden = $('#roata').hidden = !scena; marcSemne(); if (scena) { scena.animat = true; scena.plan(); lumPlan(); }
+}
+const asazaCurand = () => { if (scena) scena.nev = true; };
+const detalii = x => `<p>${esc(x.gasiti)}</p><a class="btn" href="#${x.id}" data-zbor>${EXIT}${esc(x.la)}</a>`;
+function marcSemne() { ET.forEach(e => { semne[e.n].classList.toggle('activ', e.n === planLa); semne[e.n].classList.toggle('de', e.n === planDe); }); $$('#semne button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === planI)); }
+function alegeSit(i) {
+  planI = i; const x = situatii()[i], l = $$('#plan .sit'); l.forEach((d, k) => { $('button', d).setAttribute('aria-expanded', k === i); d.lastElementChild.hidden = k !== i; }); planLa = x ? x.e.n : null;
+  if ($('.trasee', $('#plan')).hidden) $('[data-fila=trasee]').click(); const c = $('#plan .ales'); c.innerHTML = x ? `<h3><b>${x.e.n}</b>${esc(x.ce)}</h3>${detalii(x)}` : ''; if (x) c.style.setProperty('--c', x.e.culoare);
+  if (x && (ingust() || $('#plan').classList.contains('cu-lista'))) l[i].scrollIntoView({ block: 'nearest' }); marcSemne();
+  if (scena) { lumPlan(); if (scena.orb) scena.orb.f = x ? scena.et[planLa] : null; if (x && planLa !== planDe) scena.traseu(planDe, planLa); else scena.curata(); }
+}
+/* butonul verde: camera parcurge traseul, apoi se deschide secțiunea; al doilea clic sau Escape sare peste zbor */
+$('#plan').addEventListener('click', ev => { const a = ev.target.closest('[data-zbor]'); if (!a || !scena || !scena.tras || redus) return; ev.preventDefault(); ev.stopPropagation(); const id = a.getAttribute('href').slice(1); if (scena.zbor) return mergi(id); B.classList.add('zbor'); scena.parcurge(() => { mergi(id); }); });
+$('#roata').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || !scena || !scena.orb) return; const k = b.dataset.r; if (k === 'st') scena.roteste(-.5236, 0); if (k === 'dr') scena.roteste(.5236, 0); if (k === 'ap') scena.apropie(.78); if (k === 'in') scena.apropie(1.28); if (k === 're') scena.vedere(); });
+function lumPlan() { const m = {}; if (!planLa) situatii().forEach(x => m[x.e.n] = .28); if (planDe) m[planDe] = .3; if (planLa) m[planLa] = 1; scena.marcheaza(m); scena.nev = true; }
+
 function arataAcasa() { B.dataset.mod = 'acasa'; $('#panou').hidden = true; $('#cititor').hidden = true; cap = null; activ(null); document.title = 'Resurse GenAI în cercetare · manual viu'; if (scena) { scena.corp = B.dataset.corp; scena.animat = true; scena.acasa(); } reia(); scrollTo(0, 0); }
 function activ(n) { for (const k in etich) etich[k].classList.toggle('activ', k === n); }
 const pagini = e => { const i = ET.indexOf(e), u = ET[i + 1]; return e.pag ? `Paginile ${e.pag}–${(u && u.pag ? u.pag : D.pagini + 1) - 1} din PDF` : ''; };
@@ -116,11 +166,12 @@ function reia() { const n = citit.ultim, b = $('#incepe'); if (n && dupaN[n] && 
 $('#incepe').addEventListener('click', ev => { const n = ev.target.dataset.y; if (!n) return; ev.preventDefault(); ev.stopPropagation(); const k = citit['y' + n]; mergi(dupaN[n].id); setTimeout(() => scrollTo({ top: k * (document.documentElement.scrollHeight - innerHeight), behavior: 'instant' }), redus ? 30 : 430); });
 
 /* rotița urcă și coboară cu liftul */
-let ultR = 0; addEventListener('wheel', ev => { if (B.dataset.mod === 'citire' || $('dialog[open]') || ev.target.closest('#panou') && $('#panou').scrollHeight > $('#panou').clientHeight + 4 || Math.abs(ev.deltaY) < 12) return; const a = performance.now(); if (a - ultR < 650) return; ultR = a; const i = ET.findIndex(e => scena && scena.activ && e.n === scena.activ.n), j = i < 0 ? (ev.deltaY > 0 ? 0 : -1) : i + (ev.deltaY > 0 ? 1 : -1); if (j < 0) return i === 0 ? mergi('') : 0; if (ET[j]) mergi(ET[j].id, 'etaj', i >= 0); }, { passive: true });
+let ultR = 0; addEventListener('wheel', ev => { if (B.dataset.mod === 'citire' || B.dataset.mod === 'plan' || $('dialog[open]') || ev.target.closest('#panou') && $('#panou').scrollHeight > $('#panou').clientHeight + 4 || Math.abs(ev.deltaY) < 12) return; const a = performance.now(); if (a - ultR < 650) return; ultR = a; const i = ET.findIndex(e => scena && scena.activ && e.n === scena.activ.n), j = i < 0 ? (ev.deltaY > 0 ? 0 : -1) : i + (ev.deltaY > 0 ? 1 : -1); if (j < 0) return i === 0 ? mergi('') : 0; if (ET[j]) mergi(ET[j].id, 'etaj', i >= 0); }, { passive: true });
 addEventListener('keydown', ev => {
   const s = ev.target.closest('input,select,textarea'); if ((ev.key === 'k' && (ev.metaKey || ev.ctrlKey)) || (ev.key === '/' && !s)) { ev.preventDefault(); return cauta(); } if (s || $('dialog[open]')) return;
-  if (ev.key === 'Escape') { if (!$('#nor').hidden || !$('#setari').hidden) return inchideTot(); if (B.dataset.mod === 'etaj') return mergi(''); if (B.dataset.mod === 'citire') { const e = ET.find(x => cap && x.f === cap.id.slice(2)); return e ? mergi(e.id, 'etaj') : mergi(''); } }
-  if (B.dataset.mod !== 'citire' && (ev.key === 'ArrowUp' || ev.key === 'ArrowDown')) { ev.preventDefault(); const i = ET.findIndex(e => etich[e.n].classList.contains('activ')), j = i < 0 ? 0 : i + (ev.key === 'ArrowUp' ? 1 : -1); if (ET[j]) mergi(ET[j].id, 'etaj', i >= 0); }
+  if (ev.key === 'Escape') { if (!$('#nor').hidden || !$('#setari').hidden) return inchideTot(); if (B.dataset.mod === 'plan') { if (scena && scena.zbor) return scena.zbor.cb(); return inchidePlan(); } if (B.dataset.mod === 'etaj') return mergi(''); if (B.dataset.mod === 'citire') { const e = ET.find(x => cap && x.f === cap.id.slice(2)); return e ? mergi(e.id, 'etaj') : mergi(''); } }
+  if (B.dataset.mod === 'plan' && scena && scena.orb && !ev.target.closest('#plan')) { const K = { ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, .1], ArrowDown: [0, -.1] }[ev.key]; if (K) { ev.preventDefault(); return scena.roteste(...K); } if (ev.key === '+' || ev.key === '=') return scena.apropie(.85); if (ev.key === '-') return scena.apropie(1.18); }
+  if (B.dataset.mod !== 'citire' && B.dataset.mod !== 'plan' && (ev.key === 'ArrowUp' || ev.key === 'ArrowDown')) { ev.preventDefault(); const i = ET.findIndex(e => etich[e.n].classList.contains('activ')), j = i < 0 ? 0 : i + (ev.key === 'ArrowUp' ? 1 : -1); if (ET[j]) mergi(ET[j].id, 'etaj', i >= 0); }
 });
 function corp() { $$('[data-corp]', $('.comutator')).forEach(b => b.setAttribute('aria-pressed', b.dataset.corp === B.dataset.corp)); }
 $('.comutator').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; B.dataset.corp = b.dataset.corp; corp(); if (scena) { scena.corp = b.dataset.corp; scena.acasa(); } });
@@ -130,6 +181,7 @@ function pregateste(c) {
   if (c._gata) return; c._gata = true;
   $$('.fisa', c).forEach(f => { const d = [...f.children].find(x => x.matches('p:not(.etichete,.dosar-nr,.spre-raspuns)')); if (d) d.classList.add('desc'); const b = el('button', 'deschide', f.matches('.dosar') ? 'Deschideți dosarul' : 'Deschideți fișa'); b.type = 'button'; b.setAttribute('aria-label', b.textContent + ': ' + $('h2,h3,h4', f).textContent); f.append(b); });
   if (c.id === 'f-10-anexa-a') filtre(c); if (c.id === 'f-05-partea-4') joc(c); if (c.id === 'f-13-anexa-d') pliante(c); if (c.id === 'f-01-inainte-de-a-incepe') plan(c);
+  if (c.id === 'f-01-inainte-de-a-incepe' || c.id === 'f-02-partea-1') { const b = el('button', c.id === 'f-02-partea-1' ? 'btn2' : 'btn', c.id === 'f-02-partea-1' ? 'Vedeți traseele pe clădire' : EXIT + 'Plan de evacuare'); b.type = 'button'; b.dataset.act = 'plan'; if (c.id === 'f-02-partea-1') $('.tabel', c).after(b); else $('.erou-in', c).append(b); }
   $$('.bare', c).forEach(b => io.observe(b));
 }
 const io = new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting) { x.target.classList.add('vazut'); io.unobserve(x.target); } }), { threshold: .35 });
@@ -225,7 +277,7 @@ function gasit() {
   lum(nr);
 }
 function frag(r, cv, q) { let i = r.p.indexOf(q), k = q; if (i < 0) { k = cv[0]; i = r.p.indexOf(k); } if (r.p.length !== r.t.length) return esc(r.t.slice(0, 170)); const a = Math.max(0, i - 60), b = Math.min(r.t.length, i + k.length + 100); return (a ? '…' : '') + esc(r.t.slice(a, i)) + '<mark>' + esc(r.t.slice(i, i + k.length)) + '</mark>' + esc(r.t.slice(i + k.length, b)) + (b < r.t.length ? '…' : ''); }
-function lum(nr) { if (!scena) return; const mx = nr && Math.max(1, ...Object.values(nr)); scena.marcheaza(nr && Object.fromEntries(Object.entries(nr).map(([k, v]) => [k, Math.max(.2, v / mx)]))); }
+function lum(nr) { if (!scena) return; if (!nr && B.dataset.mod === 'plan') return lumPlan(); const mx = nr && Math.max(1, ...Object.values(nr)); scena.marcheaza(nr && Object.fromEntries(Object.entries(nr).map(([k, v]) => [k, Math.max(.2, v / mx)]))); }
 function laRezultat(r) { dc.close(); const h = r.x.closest('[id]') && r.x.closest('[id]').closest('.capitol') === r.x.closest('.capitol') ? r.x : r.x; if (!h.id) h.id = 'loc-' + idx.indexOf(r); mergi(h.id); }
 let tq; qi.addEventListener('input', () => { clearTimeout(tq); tq = setTimeout(gasit, 110); }); dc.addEventListener('close', () => lum(null));
 dc.addEventListener('keydown', ev => { const l = $$('.rezultate a', dc); if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(ev.key) || !l.length) return; let i = l.findIndex(a => a.classList.contains('sel')); if (ev.key === 'Enter') { if (ev.target === qi) { ev.preventDefault(); (l[i] || l[0]).click(); } return; } ev.preventDefault(); if (i >= 0) l[i].classList.remove('sel'); i = Math.max(0, Math.min(l.length - 1, i + (ev.key === 'ArrowDown' ? 1 : -1))); l[i].classList.add('sel'); l[i].scrollIntoView({ block: 'nearest' }); });
@@ -235,7 +287,7 @@ const zoom = z => { z = Math.max(.85, Math.min(1.6, z)); document.documentElemen
 function comut() { $('[data-act=tema]').setAttribute('aria-checked', document.documentElement.dataset.tema === 'intunecat'); $('[data-act=trei]').setAttribute('aria-checked', trei); B.classList.toggle('fara3d', !trei); }
 $$('#setari [role=switch]').forEach(b => b.setAttribute('aria-label', b.previousElementSibling.textContent)); comut();
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
-  if (a === 'cauta') cauta(); if (a === 'setari') { const s = $('#setari'); s.hidden = !s.hidden; b.setAttribute('aria-expanded', !s.hidden); }
+  if (a === 'plan') deschidePlan(); if (a === 'cauta') cauta(); if (a === 'setari') { const s = $('#setari'); s.hidden = !s.hidden; b.setAttribute('aria-expanded', !s.hidden); }
   if (a === 'tema') { const t = document.documentElement.dataset.tema === 'intunecat' ? 'luminos' : 'intunecat'; document.documentElement.dataset.tema = t; mem.pune('tema', t); comut(); }
   if (a === 'trei') { trei = !trei; mem.pune('trei', trei); comut(); if (scena && cap) { scena.animat = trei; laDerulare(); } }
   if (a === 'mic') Z = zoom(Z - .08); if (a === 'mare') Z = zoom(Z + .08); if (a === 'despre') { inchideTot(); $('#despre .corp').classList.add('txt'); $('#despre').showModal(); }
